@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Uma carta para o meu amor</title>
+<meta name="claude:search" content="Carta animada para uma namorada: um envelope feito de letras com selo de coração abre ao toque, mostra uma mensagem em português e depois floresce uma rosa desenhada com caracteres. Fundo escuro, estilo código ASCII, para enviar como presente.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05060a;--ink:#f6efe2;--gold:#e8c96a;--rose:#ff4d6a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ltr{position:fixed;left:50%;transform:translateX(-50%);width:min(78vw,330px);text-align:center;color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;opacity:0;transition:opacity 1.6s;pointer-events:none;text-shadow:0 0 14px #000,0 0 4px #000}
+#ltr.on{opacity:1}
+#ltr p{margin:.15em 0;font-size:clamp(19px,5.4vw,24px);line-height:1.3}
+#ltr .a{font-weight:700;font-size:clamp(24px,7vw,30px)}
+#ltr .b{font-weight:700;font-size:clamp(22px,6.4vw,27px)}
+#hint,#end{position:fixed;left:0;right:0;text-align:center;color:var(--gold);font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;pointer-events:none}
+#hint{bottom:calc(9% + env(safe-area-inset-bottom,0px));font-size:20px;animation:p 2.4s ease-in-out infinite}
+@keyframes p{50%{opacity:.35}}
+#end{bottom:calc(7% + env(safe-area-inset-bottom,0px));opacity:0;transition:opacity 2s}
+#end.on{opacity:1}
+#end h1{margin:0;font-size:clamp(30px,9vw,40px);font-weight:700;color:var(--ink)}
+#end small{display:block;margin-top:6px;font-size:17px;color:var(--gold)}
+#again{pointer-events:auto;margin-top:16px;background:none;border:1px solid #e8c96a66;color:var(--gold);font:italic 16px "Cormorant Garamond",Georgia,serif;padding:7px 18px;border-radius:20px}
+#again:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ltr"><p class="a">Meu amor,</p><p>algumas palavras o tempo apaga,</p><p class="b">mas uma rosa floresce</p><p class="b">só pra você.</p></div>
+<div id="hint">toque para abrir</div>
+<div id="end"><h1>te amo, meu amor</h1><small>desde 14 de abril de 2026</small><button id="again">ver de novo</button></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),ltr=document.getElementById('ltr'),hint=document.getElementById('hint'),end=document.getElementById('end');
+let W,H,dpr,cw,ch,fs=10,ph='idle',t0=0,ey,ew,eh;
+const TX='meu amor te amo ',cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ez=x=>x*x*(3-2*x);
+const P=Array.from({length:110},()=>({a:Math.random()*6.283,r:.3+Math.random()*1.3,s:Math.random()*6}));
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.font=fs+'px "Courier New",monospace';ctx.textBaseline='top';cw=ctx.measureText('M').width;ch=fs*1.02;ew=Math.min(W*.8,420);eh=ew*.62;ey=H*.52;ltr.style.top=(ey-eh*.9+eh*.08)+'px'}
+addEventListener('resize',size);size();
+function start(){if(ph!=='idle')return;ph='open';t0=performance.now();hint.style.display='none'}
+addEventListener('pointerdown',e=>{if(e.target.id!=='again')start()});
+document.getElementById('again').onclick=()=>{ph='idle';ltr.classList.remove('on');end.classList.remove('on');hint.style.display='';};
+function frame(now){
+const t=(now-t0)/1000,s=now/1000;
+ctx.fillStyle='#05060a';ctx.fillRect(0,0,W,H);
+let f=0,rise=0,envA=1,bl=0,roseOn=false;
+if(ph==='idle'){envA=1}
+else if(ph==='open'){f=ez(cl(t/1.6,0,1));rise=ez(cl((t-1.3)/1.8,0,1));if(t>2.8)ltr.classList.add('on');if(t>10.5){ph='rose';t0=now}}
+else{f=1;rise=1;ltr.classList.remove('on');const u=t;envA=cl(1-u/.9,0,1);bl=ez(cl((u-.7)/4.2,0,1));roseOn=true;if(u>5.2)end.classList.add('on')}
+const rx=W/2,ry=H*.38,R=Math.min(W*.34,H*.2),stemL=H*.3;
+// brilho
+if(roseOn){const g=ctx.createRadialGradient(rx,ry,0,rx,ry,R*2.2);const ga=.35*(1-bl*.5)*cl(t/1.2,0,1);g.addColorStop(0,`rgba(200,40,60,${ga})`);g.addColorStop(1,'rgba(200,40,60,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+const cols=Math.ceil(W/cw),rows=Math.ceil(H/ch);
+for(let j=0;j<rows;j++){const py=(j+.5)*ch;for(let i=0;i<cols;i++){
+const px=(i+.5)*cw;let r=0,g=0,b=0,a=0;
+if(envA>0){
+const dx=px-W/2,dy=py-ey,ahw=ew/2,ahh=eh/2;let L=0,kind=0;
+const inB=Math.abs(dx)<ahw&&Math.abs(dy)<ahh;
+const yf=eh*.05+(ahh-eh*.05)*Math.abs(dx)/ahw;
+if(inB){L=.36;kind=1;if(ahw-Math.abs(dx)<4||ahh-Math.abs(dy)<4)L=.95;if(Math.abs(dy-yf)<3&&dy>0)L=.9}
+const pT=-ahh*.8-rise*eh*.6;
+if(rise>0&&Math.abs(dx)<ahw*.86&&dy>pT&&dy<yf){L=.3;kind=2;if(Math.abs(dx)>ahw*.86-4||dy<pT+4)L=.75}
+const tipY=-ahh+eh*.62*(1-2*f),topY=-ahh;let fl=0;
+if(Math.abs(tipY-topY)>1&&dy>=Math.min(topY,tipY)&&dy<=Math.max(topY,tipY)){const fr=(dy-topY)/(tipY-topY),hw=ahw*(1-fr);if(Math.abs(dx)<hw){fl=.4;if(hw-Math.abs(dx)<4||Math.abs(dy-topY)<3)fl=.95}}
+if(fl&&(f<.5||!kind===false&&kind!==2||!kind)){if(f<.5||kind!==2){L=fl;kind=1}}
+if(L>0){const sh=.9+.1*Math.sin(s*3+i*.5+j*.3);L*=sh;if(kind===2){r=246;g=239;b=226}else{r=232;g=201;b=106}a=L*envA}
+if(f<.4){const sd=Math.hypot(dx,dy-tipY);if(sd<13){r=255;g=60;b=90;a=(.95-sd/40)*(1-f/.4)*envA}}
+}
+if(roseOn&&bl>0){
+const x=px-rx,y=py-ry,rho=Math.hypot(x,y)/R,th=Math.atan2(y,x),ed=(.92+.08*Math.cos(5*th))*bl;
+if(rho<ed){const u=rho/ed,band=.5+.5*Math.sin(6*th+14*rho),L=(.3+.55*u*u)*(.65+.35*band)+(u>.9?.2:0);r=255;g=50;b=75;a=cl(L,0,1)}
+else{
+const sy=py-(ry+.7*R*bl),sx=rx+.1*R*Math.sin((py-ry)/R*2);
+if(sy>0&&sy<stemL*bl&&Math.abs(px-sx)<R*.045){r=70;g=200;b=120;a=.65}
+for(const sg of[-1,1]){const cx=sx+sg*.32*R,cy=ry+1.5*R+.35*R*(1-bl),q=(px-cx),w=(py-cy)-sg*q*.5;if((q/(.3*R*bl))**2+(w/(.11*R*bl))**2<1){r=70;g=200;b=120;a=.6}}
+}}
+if(a>.03){ctx.fillStyle=`rgba(${r},${g},${b},${cl(a,0,1).toFixed(2)})`;ctx.fillText(TX[(i*3+j)%TX.length],i*cw,j*ch)}
+}}
+// partículas
+if(roseOn){for(const p of P){const e=ez(cl(t/2.5,0,1)),rr=(.15+(p.r-.15)*e)*R*(1+.08*Math.sin(s+p.s)),x=rx+Math.cos(p.a+s*.05)*rr,y=ry+Math.sin(p.a+s*.05)*rr*.9;ctx.fillStyle=`rgba(255,${120+p.s*20|0},150,${(.25+.5*Math.abs(Math.sin(s*1.3+p.s)))*cl(t/.8,0,1)*(1-bl*.55)})`;ctx.fillRect(x,y,1.6,1.6)}}
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
